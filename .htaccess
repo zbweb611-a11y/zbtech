@@ -1,0 +1,36 @@
+# ===== حماية عامة للمشروع =====
+# ترويسات أمان (تعمل إن كانت الاستضافة تدعم mod_headers)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "same-origin"
+  Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"
+  Header always unset X-Powered-By
+</IfModule>
+
+# منع الوصول المباشر للملفات الحساسة
+<FilesMatch "(?i)^(otp_log\.php|setup\.sql|README\.txt|security\.php|mail\.php|reports\.php|\.app_key\.php)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# منع أي ملفات مخفية (.git .env ...)
+<FilesMatch "^\.(?!htaccess$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# ===== اختياري: فرض HTTPS (أزل علامة # من الأسطر الثلاثة بعد تفعيل شهادة SSL من الاستضافة) =====
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
